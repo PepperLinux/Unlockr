@@ -94,7 +94,7 @@ You need **Python 3.8 or newer** and **git**. Pick the section for your system.
 ### Get the code
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/unlockr.git
+git clone https://github.com/PepperLinux/Unlockr.git
 cd unlockr/python_build
 ```
 
@@ -145,7 +145,7 @@ Works on Ubuntu, Linux Mint, Pop!_OS, elementary OS, Zorin OS, and similar.
 ```bash
 sudo apt update
 sudo apt install -y git python3 python3-pip python3-venv python3-requests
-git clone https://github.com/YOUR-USERNAME/unlockr.git
+git clone https://github.com/PepperLinux/Unlockr.git
 cd unlockr/python_build
 python3 build.py
 ```
@@ -175,7 +175,7 @@ Works on Debian, Kali, Parrot, MX Linux, Raspberry Pi OS, and similar.
 ```bash
 sudo apt update
 sudo apt install -y git python3 python3-pip python3-venv python3-requests
-git clone https://github.com/YOUR-USERNAME/unlockr.git
+git clone https://github.com/PepperLinux/Unlockr.git
 cd unlockr/python_build
 python3 build.py
 ```
@@ -206,7 +206,7 @@ Works on Arch, Manjaro, EndeavourOS, Garuda, CachyOS, and similar.
 
 ```bash
 sudo pacman -S --needed git python python-pip python-requests
-git clone https://github.com/YOUR-USERNAME/unlockr.git
+git clone https://github.com/PepperLinux/Unlockr.git
 cd unlockr/python_build
 python build.py
 ```
@@ -238,7 +238,7 @@ NixOS does not use a normal global `pip`, so pick **one** of these three methods
 **Method 1: `nix-shell` (quickest, nothing is installed permanently)**
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/unlockr.git
+git clone https://github.com/PepperLinux/Unlockr.git
 cd unlockr/python_build
 nix-shell -p 'python3.withPackages (ps: with ps; [ requests ])' --run 'python3 build.py'
 ```
@@ -246,7 +246,7 @@ nix-shell -p 'python3.withPackages (ps: with ps; [ requests ])' --run 'python3 b
 **Method 2: virtual environment (venv)**
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/unlockr.git
+git clone https://github.com/PepperLinux/Unlockr.git
 cd unlockr/python_build
 
 # Enter a shell that has Python and venv support
@@ -313,7 +313,7 @@ Or download them from [python.org](https://www.python.org/downloads/) and [git-s
 **2. Download and run**
 
 ```powershell
-git clone https://github.com/YOUR-USERNAME/unlockr.git
+git clone https://github.com/PepperLinux/Unlockr
 cd unlockr\python_build
 py -m pip install requests
 py build.py
@@ -386,7 +386,7 @@ check_site("https://github.com/{}", "Page not found", "torvalds", "GitHub")
 
 The web build runs in your browser, so there is nothing to install.
 
-- **Hosted version:** `PASTE WEB LINK HERE`
+- **Hosted version:** `Hosted Build Coming Soon`
 - **Self-host:** open the `web_build` folder and follow the instructions in its own README, or serve it with any static file host.
 
 > [!NOTE]
@@ -400,17 +400,10 @@ Every release is scanned on [VirusTotal](https://www.virustotal.com) so you can 
 
 | Build | Scan result | SHA-256 |
 | ----- | ----------- | ------- |
-| **Python build** (`build.py`) | [Paste VirusTotal scan link here](PASTE_VIRUSTOTAL_PYTHON_LINK_HERE) | `paste sha256 here` |
-| **Web build** | [Paste VirusTotal scan link here](PASTE_VIRUSTOTAL_WEB_LINK_HERE) | `paste sha256 here` |
+| **Python build** (`build.py`) | [VirusTotal scan ](https://www.virustotal.com/gui/file-analysis/NmZjYWFhNGU1MjE4YjMzNDBiYjdkMjUwMDlkYjYyYzE6MTc5NTg1NjMxNw==) | 
+| **Web build** | [VirusTotal scan](https://www.virustotal.com/gui/file-analysis/Zjc1YjJkYjk3NjI2YTYxN2Q1ZGU1ZDc3MjAxZDdjNmQ6MTc5NTg1NjQwMQ==) | 
 
-You can verify a file's hash against the table:
 
-```bash
-sha256sum build.py          # Linux
-```
-
-```powershell
-Get-FileHash build.py -Algorithm SHA256   # Windows
 ```
 
 > [!NOTE]
@@ -491,7 +484,7 @@ Open an issue or a pull request, and please test any new site rule against a rea
       <br>
       <img src="https://img.shields.io/badge/MONERO-XMR-FF6600?style=for-the-badge&logo=monero&logoColor=white&labelColor=0D1B2A" alt="Monero XMR">
       <br><br>
-      <img src="PASTE XMR LOGO IMAGE LINK HERE" alt="Monero logo" width="110">
+      <img src="" alt="Monero logo" width="110">
       <br><br>
       <b>Send XMR to this address:</b>
       <br><br>

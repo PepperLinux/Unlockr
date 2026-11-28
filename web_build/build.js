@@ -1,3 +1,4 @@
+// !! NON TESTED BUILD COULD ERROR HARD !!
 async function runGitHubPython() {
   const pyodide = await loadPyodide({
     indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.0/full/"
@@ -9,7 +10,7 @@ async function runGitHubPython() {
 import pyodide_http
 pyodide_http.patch_all()
 `);
-  const res = await fetch("LINK HERE");
+  const res = await fetch("https://raw.githubusercontent.com/PepperLinux/Unlockr/refs/heads/main/python_build/build.py");
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
   }

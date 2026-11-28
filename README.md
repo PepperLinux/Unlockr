@@ -404,7 +404,7 @@ Every release is scanned on [VirusTotal](https://www.virustotal.com) so you can 
 | **Web build** | [VirusTotal scan](https://www.virustotal.com/gui/file-analysis/Zjc1YjJkYjk3NjI2YTYxN2Q1ZGU1ZDc3MjAxZDdjNmQ6MTc5NTg1NjQwMQ==) | 
 
 
-```
+
 
 > [!NOTE]
 > Security scanners sometimes flag OSINT tools and Python scripts that make many web requests. The source code is fully open, so you can read exactly what it does.

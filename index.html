@@ -88,7 +88,7 @@
 
   <label for="src">Raw GitHub link to the script</label>
   <input id="src" type="text" spellcheck="false" autocomplete="off"
-         value="https://raw.githubusercontent.com/PepperLinux/Unlockr/refs/heads/main/python_build/build.py">
+         value="https://raw.githubusercontent.com/PepperLinux/Unlockr/refs/heads/main/web_build/build.py">
 
   <label for="proxy">CORS proxy <span class="hint">(optional, see the note below)</span></label>
   <input id="proxy" type="text" spellcheck="false" autocomplete="off"
@@ -132,18 +132,42 @@
     statusEl.className = kind || "";
   }
 
-  // Strip colour codes; a screen-clear code wipes the terminal.
+  var ANSI_COLORS = {
+    "31": "#ff6b5e", "32": "#5fd68a", "33": "#ffb020", "34": "#6cb2ff",
+    "35": "#d58cff", "36": "#5fd6d6", "37": "#e8eef5",
+    "91": "#ff8a80", "92": "#8affb0", "93": "#ffd166", "94": "#8ec5ff",
+    "95": "#d58cff", "96": "#8ae8e8", "97": "#ffffff"
+  };
+
+  // Shows colour codes as real colours; a screen-clear code wipes the terminal.
   function write(text, isError) {
-    if (/\x1bc|\x1b\[2J|\x1b\[H\x1b\[2J/.test(text)) {
+    if (/\x1bc|\x1b\[2J/.test(text)) {
       term.textContent = "";
     }
     text = text
       .replace(/\x1bc/g, "")
-      .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
-    var span = document.createElement("span");
-    if (isError) span.className = "e";
-    span.textContent = text + "\n";
-    term.appendChild(span);
+      .replace(/\x1b\[(?:2J|H|\?25[hl])/g, "");
+
+    var color = isError ? "#ff6b5e" : null;
+    var parts = text.split(/(\x1b\[[0-9;]*m)/);
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if (!part) continue;
+      var code = part.match(/^\x1b\[([0-9;]*)m$/);
+      if (code) {
+        var nums = (code[1] || "0").split(";");
+        for (var j = 0; j < nums.length; j++) {
+          if (nums[j] === "0" || nums[j] === "") color = isError ? "#ff6b5e" : null;
+          else if (ANSI_COLORS[nums[j]]) color = ANSI_COLORS[nums[j]];
+        }
+        continue;
+      }
+      var span = document.createElement("span");
+      if (color) span.style.color = color;
+      span.textContent = part;
+      term.appendChild(span);
+    }
+    term.appendChild(document.createTextNode("\n"));
     term.scrollTop = term.scrollHeight;
   }
 

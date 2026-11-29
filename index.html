@@ -8,14 +8,17 @@
   :root {
     --bg: #0d1b2a;
     --panel: #11263a;
+    --panel-2: #0b1623;
     --line: #1f3b57;
     --text: #e8eef5;
     --muted: #8fa3b8;
     --accent: #ffb020;
     --good: #5fd68a;
     --bad: #ff6b5e;
+    --term-bg: #060d15;
   }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
     margin: 0;
     background: var(--bg);
@@ -23,22 +26,45 @@
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     line-height: 1.5;
   }
-  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { margin: 0 0 4px; font-size: 1.6rem; color: var(--accent); }
-  p.sub { margin: 0 0 20px; color: var(--muted); }
-  label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: .9rem; }
+
+  /* ---------- split layout: controls left, terminal right ---------- */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100vh;
+    height: 100dvh;
+  }
+  .left {
+    padding: 24px 22px;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--term-bg);
+  }
+
+  /* ---------- left side ---------- */
+  h1 { margin: 0 0 2px; font-size: 1.5rem; color: var(--accent); letter-spacing: .2px; }
+  p.sub { margin: 0 0 18px; color: var(--muted); font-size: .95rem; }
+  label { display: block; margin: 16px 0 6px; font-weight: 600; font-size: .88rem; }
   .hint { font-weight: 400; color: var(--muted); }
-  input[type=text] {
+  input[type=text], textarea {
     width: 100%;
     padding: 10px 12px;
     background: var(--panel);
     color: var(--text);
     border: 1px solid var(--line);
     border-radius: 8px;
-    font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font: 13.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
-  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  textarea { min-height: 96px; resize: vertical; }
+  input[type=text]:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
   button {
     padding: 10px 18px;
     border-radius: 8px;
@@ -49,88 +75,288 @@
     font-weight: 600;
     cursor: pointer;
   }
+  button:hover:not(:disabled) { border-color: var(--accent); }
   button.primary { background: var(--accent); color: #1a1200; border-color: var(--accent); }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  #status { margin-top: 16px; color: var(--muted); font-size: .9rem; min-height: 1.4em; }
-  #status.err { color: var(--bad); }
-  #status.ok { color: var(--good); }
-  pre#term {
-    margin: 8px 0 0;
-    padding: 14px;
-    min-height: 260px;
-    max-height: 60vh;
-    overflow: auto;
-    background: #070f18;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  pre#term .e { color: var(--bad); }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
   .note {
-    margin-top: 20px;
+    margin-top: 22px;
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-left: 3px solid var(--accent);
     border-radius: 8px;
     background: var(--panel);
     color: var(--muted);
-    font-size: .88rem;
+    font-size: .85rem;
   }
   .note b { color: var(--text); }
+  .note code { color: var(--accent); }
+
+  /* ---------- right side: terminal ---------- */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line);
+    flex: 0 0 auto;
+  }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 11px; height: 11px; border-radius: 50%; background: #2a4561; display: block; }
+  .dots i:nth-child(1) { background: #ff6b5e; }
+  .dots i:nth-child(2) { background: #ffb020; }
+  .dots i:nth-child(3) { background: #5fd68a; }
+  .title { color: var(--muted); font-size: .85rem; flex: 1; text-align: center; }
+  .pill {
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill.busy { color: var(--accent); border-color: var(--accent); }
+  .pill.ok { color: var(--good); border-color: var(--good); }
+  .pill.err { color: var(--bad); border-color: var(--bad); }
+  .tools { display: flex; gap: 6px; }
+  .tools button { padding: 3px 10px; font-size: .75rem; font-weight: 600; border-radius: 6px; }
+
+  pre#term {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 14px 16px;
+    overflow: auto;
+    font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text);
+  }
+  pre#term .placeholder { color: #4d667f; }
+
+  /* ---------- phones and narrow windows: stack the halves ---------- */
+  @media (max-width: 820px) {
+    .split { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 100vh; }
+    .left { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+    .right { min-height: 70vh; }
+    .title { display: none; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Unlockr Web Runner</h1>
-  <p class="sub">Paste a raw GitHub link to a Python script and run it in your browser.</p>
+<div class="split">
 
-  <label for="src">Raw GitHub link to the script</label>
-  <input id="src" type="text" spellcheck="false" autocomplete="off"
-         value="https://raw.githubusercontent.com/PepperLinux/Unlockr/refs/heads/main/web_build/build.py">
+  <!-- ================= LEFT: controls ================= -->
+  <section class="left">
+    <h1>Unlockr Web Runner</h1>
+    <p class="sub">Paste a raw GitHub link to a Python script and watch it run live in the terminal.</p>
 
-  <label for="proxy">CORS proxy <span class="hint">(optional, see the note below)</span></label>
-  <input id="proxy" type="text" spellcheck="false" autocomplete="off"
-         placeholder="https://your-proxy.example.workers.dev/?url={url}">
+    <label for="src">Raw GitHub link to the script</label>
+    <input id="src" type="text" spellcheck="false" autocomplete="off"
+           value="https://raw.githubusercontent.com/PepperLinux/Unlockr/refs/heads/main/web_build/build.py">
 
-  <div class="row">
-    <button id="run" class="primary">Run</button>
-    <button id="clear">Clear output</button>
-  </div>
-  <div id="status"></div>
+    <label for="proxy">CORS proxy   <span class="hint">(USE: https://proxy-v2-vend-unblock.onrender.com/proxy/)</span></label>
+    <input id="proxy" type="text" spellcheck="false" autocomplete="off"
+           placeholder="https://proxy-v2-vend-unblock.onrender.com/proxy/{url}">
 
-  <pre id="term" aria-live="polite"></pre>
+    <label for="inputs">Answers for input() <span class="hint">(one per line)</span></label>
+    <textarea id="inputs" spellcheck="false">1
+username
+2</textarea>
 
-  <div class="note">
-    <b>Why the proxy?</b> Browsers block pages from reading other websites' responses (CORS),
-    so most site checks fail without a proxy. Use <code>{url}</code> where the target address goes,
-    for example <code>https://your-proxy.example.workers.dev/?url={url}</code>.
-    Without <code>{url}</code>, the address is simply added to the end of the proxy link.
-    <br><br>
-    <b>Input:</b> when the script asks for input, a small prompt box pops up.
-    <br>
-    <b>Share a ready-to-run link:</b> add <code>?src=RAW_LINK</code> to this page's address.
-  </div>
-</main>
+    <div class="row">
+      <button id="run" class="primary">Run</button>
+      <button id="stop" class="danger" disabled>Stop</button>
+      <button id="clear">Clear output</button>
+    </div>
 
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+    <div class="note">
+      <b>Answers:</b> the script runs in the background so the terminal updates live, which means
+      it can't pop up a box to ask you questions. Type the answers it will need here, one per line.
+      For Unlockr: <code>1</code> to search, then the username, then <code>2</code> to exit.
+      If the list runs out, the script gets end-of-input.
+      <br><br>
+      <b>Why the proxy?</b> Browsers block pages from reading other websites' responses (CORS),
+      so most site checks fail without a proxy. Use <code>{url}</code> where the target address goes, for example
+      <code>https://your-proxy.example.workers.dev/?url={url}</code>. Without <code>{url}</code>, the address is added to the end.
+      <br><br>
+      <b>Share a ready-to-run link:</b> add <code>?src=RAW_LINK</code> (and optionally <code>&amp;proxy=PROXY</code>) to this page's address.
+    </div>
+  </section>
+
+  <!-- ================= RIGHT: terminal ================= -->
+  <section class="right">
+    <div class="bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="title">unlockr: terminal</div>
+      <span id="pill" class="pill">Idle</span>
+      <div class="tools">
+        <button id="copy" title="Copy all output">Copy</button>
+      </div>
+    </div>
+    <pre id="term" aria-live="polite"><span class="placeholder">Output appears here. Press Run to start.</span></pre>
+  </section>
+
+</div>
+
+<!-- Python runs inside this background worker so the page never freezes. -->
+<script id="worker-src" type="text/plain">
+importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
+
+var INDEX = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+var pyodide = null;
+var inputs = [];
+var outBuf = "";
+var errBuf = "";
+
+function post(type, extra) {
+  var m = { type: type };
+  if (extra) for (var k in extra) m[k] = extra[k];
+  self.postMessage(m);
+}
+
+function flush() {
+  if (outBuf) { post("out", { text: outBuf, err: false }); outBuf = ""; }
+  if (errBuf) { post("out", { text: errBuf, err: true }); errBuf = ""; }
+}
+
+// Byte-by-byte streams, so prompts without a newline still show up.
+function makeRaw(isErr) {
+  var dec = new TextDecoder();
+  return function (byte) {
+    var s = dec.decode(new Uint8Array([byte]), { stream: true });
+    if (!s) return;
+    if (isErr) errBuf += s; else outBuf += s;
+    if (s.indexOf("\n") !== -1) flush();
+  };
+}
+
+var PRELUDE = [
+  "import sys, os, types",
+  "from urllib.parse import quote",
+  "",
+  "# Clear / cls clear the on-page terminal; other shell commands are not available.",
+  "def _fake_system(cmd, *a, **k):",
+  "    if str(cmd).strip().lower() in ('clear', 'cls'):",
+  "        print('\\x1bc', end='')",
+  "    else:",
+  "        print('[web] command not available in the browser: ' + str(cmd))",
+  "    return 0",
+  "os.system = _fake_system",
+  "",
+  "# auto_install.py cannot work in a browser; packages are loaded by the page.",
+  "_stub = types.ModuleType('auto_install')",
+  "_stub.ensure_modules = lambda *a, **k: True",
+  "sys.modules['auto_install'] = _stub",
+  "",
+  "# Make 'requests' work in the browser.",
+  "import pyodide_http",
+  "pyodide_http.patch_all()",
+  "",
+  "_PROXY = ''",
+  "def _set_proxy(p):",
+  "    global _PROXY",
+  "    _PROXY = p or ''",
+  "    import requests",
+  "    if getattr(requests.sessions.Session, '_unlockr_patched', False):",
+  "        return",
+  "    _orig = requests.sessions.Session.request",
+  "    def _proxied(self, method, url, *a, **k):",
+  "        if _PROXY:",
+  "            if '{url}' in _PROXY:",
+  "                url = _PROXY.replace('{url}', quote(url, safe=''))",
+  "            else:",
+  "                url = _PROXY + url",
+  "        return _orig(self, method, url, *a, **k)",
+  "    requests.sessions.Session.request = _proxied",
+  "    requests.sessions.Session._unlockr_patched = True"
+].join("\n");
+
+async function boot() {
+  if (pyodide) return;
+  post("status", { state: "busy", text: "Loading Python..." });
+  pyodide = await loadPyodide({ indexURL: INDEX });
+  pyodide.setStdout({ raw: makeRaw(false) });
+  pyodide.setStderr({ raw: makeRaw(true) });
+  pyodide.setStdin({
+    stdin: function () {
+      flush();                                   // show the prompt first
+      if (!inputs.length) return undefined;      // no more answers = end of input
+      var line = inputs.shift();
+      post("out", { text: line + "\n", err: false }); // echo like a real terminal
+      return line;
+    }
+  });
+  post("status", { state: "busy", text: "Loading packages..." });
+  await pyodide.loadPackage(["micropip", "requests", "pyodide-http"]);
+  await pyodide.runPythonAsync(PRELUDE);
+}
+
+async function run(msg) {
+  try {
+    inputs = (msg.inputs || []).slice();
+    await boot();
+
+    post("status", { state: "busy", text: "Downloading script..." });
+    post("out", { text: "[FETCH] " + msg.url + "\n", err: false });
+    var resp = await fetch(msg.url, { cache: "no-store" });
+    if (!resp.ok) {
+      throw new Error("Could not download the script (HTTP " + resp.status + "). Check the link.");
+    }
+    var code = await resp.text();
+
+    pyodide.globals.set("_proxy_value", msg.proxy || "");
+    await pyodide.runPythonAsync("_set_proxy(_proxy_value)");
+    await pyodide.loadPackagesFromImports(code);
+
+    post("status", { state: "busy", text: "Running" });
+    post("out", { text: "[EXEC] Running in the browser sandbox...\n\n", err: false });
+
+    var g = pyodide.globals.get("dict")();
+    g.set("__name__", "__main__");
+    g.set("uses_win", false);
+    try {
+      await pyodide.runPythonAsync(code, { globals: g });
+    } finally {
+      g.destroy();
+    }
+
+    flush();
+    post("done", { ok: true });
+  } catch (err) {
+    flush();
+    var text = String(err && err.message ? err.message : err);
+    if (text.indexOf("SystemExit") !== -1) {
+      post("done", { ok: true });
+    } else {
+      post("out", { text: text + "\n", err: true });
+      post("done", { ok: false });
+    }
+  }
+}
+
+self.onmessage = function (e) {
+  if (e.data && e.data.type === "run") run(e.data);
+};
+</script>
+
 <script>
 (function () {
   "use strict";
 
-  var PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
   var term = document.getElementById("term");
-  var statusEl = document.getElementById("status");
+  var pill = document.getElementById("pill");
   var runBtn = document.getElementById("run");
+  var stopBtn = document.getElementById("stop");
   var srcEl = document.getElementById("src");
   var proxyEl = document.getElementById("proxy");
-  var pyodide = null;
-
-  function setStatus(msg, kind) {
-    statusEl.textContent = msg;
-    statusEl.className = kind || "";
-  }
+  var inputsEl = document.getElementById("inputs");
+  var worker = null;
+  var timer = null;
+  var startedAt = 0;
+  var stateText = "Idle";
+  var cleared = false;
 
   var ANSI_COLORS = {
     "31": "#ff6b5e", "32": "#5fd68a", "33": "#ffb020", "34": "#6cb2ff",
@@ -139,16 +365,45 @@
     "95": "#d58cff", "96": "#8ae8e8", "97": "#ffffff"
   };
 
-  // Shows colour codes as real colours; a screen-clear code wipes the terminal.
+  // ---------- status pill ----------
+  function setPill(kind, text) {
+    stateText = text;
+    pill.className = "pill" + (kind ? " " + kind : "");
+    pill.textContent = text;
+  }
+
+  function startTimer() {
+    startedAt = Date.now();
+    clearInterval(timer);
+    timer = setInterval(function () {
+      var s = Math.floor((Date.now() - startedAt) / 1000);
+      pill.textContent = stateText + " " + s + "s";
+    }, 500);
+  }
+
+  function stopTimer() {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  // ---------- terminal output (colours and clear-screen codes) ----------
+  function resetTerm() {
+    term.textContent = "";
+    cleared = true;
+  }
+
   function write(text, isError) {
+    if (!cleared) { term.textContent = ""; cleared = true; }
+
     if (/\x1bc|\x1b\[2J/.test(text)) {
       term.textContent = "";
     }
     text = text
-      .replace(/\x1bc/g, "")
-      .replace(/\x1b\[(?:2J|H|\?25[hl])/g, "");
+      .replace(/^[\s\S]*(?:\x1bc|\x1b\[2J)/, "")      // keep only what comes after the last clear
+      .replace(/\x1b\[(?:H|\?25[hl])/g, "");
 
-    var color = isError ? "#ff6b5e" : null;
+    var base = isError ? "#ff6b5e" : null;
+    var color = base;
     var parts = text.split(/(\x1b\[[0-9;]*m)/);
     for (var i = 0; i < parts.length; i++) {
       var part = parts[i];
@@ -157,7 +412,7 @@
       if (code) {
         var nums = (code[1] || "0").split(";");
         for (var j = 0; j < nums.length; j++) {
-          if (nums[j] === "0" || nums[j] === "") color = isError ? "#ff6b5e" : null;
+          if (nums[j] === "0" || nums[j] === "") color = base;
           else if (ANSI_COLORS[nums[j]]) color = ANSI_COLORS[nums[j]];
         }
         continue;
@@ -167,133 +422,102 @@
       span.textContent = part;
       term.appendChild(span);
     }
-    term.appendChild(document.createTextNode("\n"));
     term.scrollTop = term.scrollHeight;
   }
 
-  // Turn normal GitHub links into raw links.
+  // ---------- helpers ----------
   function toRawUrl(url) {
     url = url.trim();
     var m = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\/(.+)$/i);
-    if (m) {
-      return "https://raw.githubusercontent.com/" + m[1] + "/" + m[2] + "/" + m[3];
-    }
+    if (m) return "https://raw.githubusercontent.com/" + m[1] + "/" + m[2] + "/" + m[3];
     return url;
   }
 
-  async function loadPyodideOnce() {
-    if (pyodide) return pyodide;
-    setStatus("Loading Python (first time only, about 10 MB)...");
-    pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX });
-    pyodide.setStdout({ batched: function (s) { write(s, false); } });
-    pyodide.setStderr({ batched: function (s) { write(s, true); } });
-    pyodide.setStdin({
-      stdin: function () {
-        var answer = window.prompt("The script is asking for input:");
-        if (answer === null) return undefined; // cancelled = end of input
-        write("> " + answer, false);
-        return answer;
-      }
-    });
-    await pyodide.loadPackage(["micropip", "requests", "pyodide-http"]);
-    return pyodide;
+  function getInputs() {
+    var text = inputsEl.value.replace(/\r/g, "");
+    var lines = text.split("\n");
+    while (lines.length && lines[lines.length - 1] === "") lines.pop(); // ignore trailing blanks
+    return lines;
   }
 
-  // Makes a browser run behave like a normal machine.
-  var PRELUDE = [
-    "import sys, os, types, builtins",
-    "from urllib.parse import quote",
-    "",
-    "# Fallbacks so scripts that expect a desktop OS do not crash.",
-    "uses_win = False",
-    "IS_WEB = True",
-    "",
-    "# 'clear' / 'cls' clear the on-page terminal; other commands are ignored.",
-    "def _fake_system(cmd, *a, **k):",
-    "    if str(cmd).strip().lower() in ('clear', 'cls'):",
-    "        print('\\x1bc', end='')",
-    "    else:",
-    "        print('[web] command not available in the browser: ' + str(cmd))",
-    "    return 0",
-    "os.system = _fake_system",
-    "",
-    "# auto_install.py does not work in a browser; packages are loaded by the page.",
-    "_stub = types.ModuleType('auto_install')",
-    "_stub.ensure_modules = lambda *a, **k: True",
-    "sys.modules['auto_install'] = _stub",
-    "",
-    "# Make 'requests' work in the browser.",
-    "import pyodide_http",
-    "pyodide_http.patch_all()",
-    "",
-    "def _install_proxy(proxy):",
-    "    import requests",
-    "    if getattr(requests.sessions.Session, '_unlockr_patched', False):",
-    "        return",
-    "    _orig = requests.sessions.Session.request",
-    "    def _proxied(self, method, url, *a, **k):",
-    "        if '{url}' in proxy:",
-    "            url = proxy.replace('{url}', quote(url, safe=''))",
-    "        else:",
-    "            url = proxy + url",
-    "        return _orig(self, method, url, *a, **k)",
-    "    requests.sessions.Session.request = _proxied",
-    "    requests.sessions.Session._unlockr_patched = True"
-  ].join("\n");
+  function setRunning(running) {
+    runBtn.disabled = running;
+    stopBtn.disabled = !running;
+  }
 
-  async function run() {
+  // ---------- worker ----------
+  function makeWorker() {
+    var src = document.getElementById("worker-src").textContent;
+    var url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+    var w = new Worker(url);
+
+    w.onmessage = function (e) {
+      var m = e.data;
+      if (m.type === "out") {
+        write(m.text, m.err);
+      } else if (m.type === "status") {
+        setPill("busy", m.text);
+      } else if (m.type === "done") {
+        stopTimer();
+        setRunning(false);
+        if (m.ok) setPill("ok", "Finished");
+        else setPill("err", "Error");
+      }
+    };
+    w.onerror = function (e) {
+      write("Worker error: " + (e.message || "unknown") + "\n", true);
+      stopTimer();
+      setRunning(false);
+      setPill("err", "Error");
+    };
+    return w;
+  }
+
+  function run() {
     var rawUrl = toRawUrl(srcEl.value);
-    var proxy = proxyEl.value.trim();
-
     if (!/^https:\/\/raw\.githubusercontent\.com\//i.test(rawUrl)) {
-      setStatus("Please paste a raw.githubusercontent.com link (or a normal github.com/.../blob/... link).", "err");
+      resetTerm();
+      write("Please paste a raw.githubusercontent.com link (or a normal github.com/.../blob/... link).\n", true);
+      setPill("err", "Bad link");
       return;
     }
 
-    runBtn.disabled = true;
-    term.textContent = "";
-    try {
-      var py = await loadPyodideOnce();
+    resetTerm();
+    setRunning(true);
+    setPill("busy", "Starting");
+    startTimer();
 
-      setStatus("Downloading the script...");
-      write("[FETCH] " + rawUrl, false);
-      var resp = await fetch(rawUrl, { cache: "no-store" });
-      if (!resp.ok) {
-        throw new Error("Could not download the script (HTTP " + resp.status + "). Check the link.");
-      }
-      var code = await resp.text();
+    if (!worker) worker = makeWorker();
+    worker.postMessage({
+      type: "run",
+      url: rawUrl,
+      proxy: proxyEl.value.trim(),
+      inputs: getInputs()
+    });
+  }
 
-      setStatus("Preparing the browser environment...");
-      await py.runPythonAsync(PRELUDE);
-      if (proxy) {
-        py.globals.set("_proxy_value", proxy);
-        await py.runPythonAsync("_install_proxy(_proxy_value)");
-      }
-
-      // Load any other packages the script imports.
-      await py.loadPackagesFromImports(code);
-
-      setStatus("Running...");
-      write("[EXEC] Running in the browser sandbox...", false);
-      write("", false);
-
-      // The script is run with __name__ == "__main__" so its main guard works.
-      py.globals.set("__name__", "__main__");
-      await py.runPythonAsync(code);
-
-      setStatus("Finished.", "ok");
-    } catch (err) {
-      write(String(err && err.message ? err.message : err), true);
-      setStatus("The script stopped with an error. See the output above.", "err");
-    } finally {
-      runBtn.disabled = false;
-    }
+  function stop() {
+    if (worker) { worker.terminate(); worker = null; }
+    stopTimer();
+    setRunning(false);
+    setPill("err", "Stopped");
+    write("\n[stopped]\n", true);
   }
 
   runBtn.addEventListener("click", run);
+  stopBtn.addEventListener("click", stop);
+
   document.getElementById("clear").addEventListener("click", function () {
-    term.textContent = "";
-    setStatus("");
+    resetTerm();
+    if (!worker) setPill("", "Idle");
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var btn = this;
+    function done(t) { btn.textContent = t; setTimeout(function () { btn.textContent = "Copy"; }, 1200); }
+    try {
+      navigator.clipboard.writeText(term.textContent).then(function () { done("Copied"); }, function () { done("Failed"); });
+    } catch (e) { done("Failed"); }
   });
 
   // ?src=RAW_LINK&proxy=PROXY_LINK pre-fills the boxes.

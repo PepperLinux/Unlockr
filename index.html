@@ -1,99 +1,284 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Advanced Pyodide GitHub Runner</title>
-    <!-- Load Pyodide from CDN -->
-    <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
-    <style>
-        body { font-family: monospace; background: #1e1e1e; color: #d4d4d4; padding: 20px; }
-        #console { background: #000; color: #4af626; padding: 15px; border-radius: 5px; height: 300px; overflow-y: auto; white-space: pre-wrap; }
-        button { padding: 10px 20px; background: #007acc; color: white; border: none; cursor: pointer; border-radius: 4px; font-weight: bold; }
-        button:disabled { background: #555; cursor: not-allowed; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unlockr Web Runner</title>
+<style>
+  :root {
+    --bg: #0d1b2a;
+    --panel: #11263a;
+    --line: #1f3b57;
+    --text: #e8eef5;
+    --muted: #8fa3b8;
+    --accent: #ffb020;
+    --good: #5fd68a;
+    --bad: #ff6b5e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; color: var(--accent); }
+  p.sub { margin: 0 0 20px; color: var(--muted); }
+  label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: .9rem; }
+  .hint { font-weight: 400; color: var(--muted); }
+  input[type=text] {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  button {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.primary { background: var(--accent); color: #1a1200; border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  #status { margin-top: 16px; color: var(--muted); font-size: .9rem; min-height: 1.4em; }
+  #status.err { color: var(--bad); }
+  #status.ok { color: var(--good); }
+  pre#term {
+    margin: 8px 0 0;
+    padding: 14px;
+    min-height: 260px;
+    max-height: 60vh;
+    overflow: auto;
+    background: #070f18;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  pre#term .e { color: var(--bad); }
+  .note {
+    margin-top: 20px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--muted);
+    font-size: .88rem;
+  }
+  .note b { color: var(--text); }
+</style>
 </head>
 <body>
+<main>
+  <h1>Unlockr Web Runner</h1>
+  <p class="sub">Paste a raw GitHub link to a Python script and run it in your browser.</p>
 
-    <h2>Pyodide WebAssembly Remote Execution Engine</h2>
-    <p>Target GitHub Raw URL: <input type="text" id="githubUrl" style="width: 400px;" value="https://raw.githubusercontent.com/PepperLinux/Unlockr/refs/heads/main/python_build/build.py"></p>
-    <button id="runBtn" onclick="executeRemotePython()">Execute Python Code</button>
-    
-    <h3>Execution Console Output:</h3>
-    <div id="console">Initializing Pyodide environment...</div>
+  <label for="src">Raw GitHub link to the script</label>
+  <input id="src" type="text" spellcheck="false" autocomplete="off"
+         value="https://raw.githubusercontent.com/PepperLinux/Unlockr/refs/heads/main/python_build/build.py">
 
-    <script>
-        let pyodideInstance = null;
-        const consoleDiv = document.getElementById('console');
-        const runBtn = document.getElementById('runBtn');
+  <label for="proxy">CORS proxy <span class="hint">(optional, see the note below)</span></label>
+  <input id="proxy" type="text" spellcheck="false" autocomplete="off"
+         placeholder="https://your-proxy.example.workers.dev/?url={url}">
 
-        function logToConsole(text, isError = false) {
-            consoleDiv.style.color = isError ? '#ff6b6b' : '#4af626';
-            consoleDiv.textContent += text + "\n";
-            consoleDiv.scrollTop = consoleDiv.scrollHeight;
-        }
+  <div class="row">
+    <button id="run" class="primary">Run</button>
+    <button id="clear">Clear output</button>
+  </div>
+  <div id="status"></div>
 
-        async function initPyodide() {
-            try {
-                logToConsole("Loading Pyodide WebAssembly runtime...");
-                pyodideInstance = await loadPyodide();
-                
-                logToConsole("Installing package manager (micropip)...");
-                await pyodideInstance.loadPackage("micropip");
-                const micropip = pyodideInstance.pyimport("micropip");
-                
-                logToConsole("Installing requests module (bridged to browser fetch)...");
-                await micropip.install("requests");
-                
-                logToConsole("Pyodide environment fully initialized and ready.");
-                runBtn.disabled = false;
-            } catch (err) {
-                logToConsole("Initialization failed: " + err.message, true);
-            }
-        }
+  <pre id="term" aria-live="polite"></pre>
 
-        async function executeRemotePython() {
-            if (!pyodideInstance) {
-                alert("Pyodide is still initializing.");
-                return;
-            }
+  <div class="note">
+    <b>Why the proxy?</b> Browsers block pages from reading other websites' responses (CORS),
+    so most site checks fail without a proxy. Use <code>{url}</code> where the target address goes,
+    for example <code>https://your-proxy.example.workers.dev/?url={url}</code>.
+    Without <code>{url}</code>, the address is simply added to the end of the proxy link.
+    <br><br>
+    <b>Input:</b> when the script asks for input, a small prompt box pops up.
+    <br>
+    <b>Share a ready-to-run link:</b> add <code>?src=RAW_LINK</code> to this page's address.
+  </div>
+</main>
 
-            const url = document.getElementById('githubUrl').value;
-            logToConsole(`\n[FETCH] Requesting raw script from: ${url}`);
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(function () {
+  "use strict";
 
-            try {
+  var PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+  var term = document.getElementById("term");
+  var statusEl = document.getElementById("status");
+  var runBtn = document.getElementById("run");
+  var srcEl = document.getElementById("src");
+  var proxyEl = document.getElementById("proxy");
+  var pyodide = null;
 
-                const response = await fetch(url);
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                const pythonCode = await response.text();
+  function setStatus(msg, kind) {
+    statusEl.textContent = msg;
+    statusEl.className = kind || "";
+  }
 
-                logToConsole("[EXEC] Running code in browser Wasm sandbox...");
+  // Strip colour codes; a screen-clear code wipes the terminal.
+  function write(text, isError) {
+    if (/\x1bc|\x1b\[2J|\x1b\[H\x1b\[2J/.test(text)) {
+      term.textContent = "";
+    }
+    text = text
+      .replace(/\x1bc/g, "")
+      .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
+    var span = document.createElement("span");
+    if (isError) span.className = "e";
+    span.textContent = text + "\n";
+    term.appendChild(span);
+    term.scrollTop = term.scrollHeight;
+  }
 
-      
-                pyodideInstance.runPython(`
-                    import sys
-                    import io
-                    sys.stdout = io.StringIO()
-                    sys.stderr = io.StringIO()
-                `);
+  // Turn normal GitHub links into raw links.
+  function toRawUrl(url) {
+    url = url.trim();
+    var m = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\/(.+)$/i);
+    if (m) {
+      return "https://raw.githubusercontent.com/" + m[1] + "/" + m[2] + "/" + m[3];
+    }
+    return url;
+  }
 
+  async function loadPyodideOnce() {
+    if (pyodide) return pyodide;
+    setStatus("Loading Python (first time only, about 10 MB)...");
+    pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX });
+    pyodide.setStdout({ batched: function (s) { write(s, false); } });
+    pyodide.setStderr({ batched: function (s) { write(s, true); } });
+    pyodide.setStdin({
+      stdin: function () {
+        var answer = window.prompt("The script is asking for input:");
+        if (answer === null) return undefined; // cancelled = end of input
+        write("> " + answer, false);
+        return answer;
+      }
+    });
+    await pyodide.loadPackage(["micropip", "requests", "pyodide-http"]);
+    return pyodide;
+  }
 
-                await pyodideInstance.runPythonAsync(pythonCode);
+  // Makes a browser run behave like a normal machine.
+  var PRELUDE = [
+    "import sys, os, types, builtins",
+    "from urllib.parse import quote",
+    "",
+    "# Fallbacks so scripts that expect a desktop OS do not crash.",
+    "uses_win = False",
+    "IS_WEB = True",
+    "",
+    "# 'clear' / 'cls' clear the on-page terminal; other commands are ignored.",
+    "def _fake_system(cmd, *a, **k):",
+    "    if str(cmd).strip().lower() in ('clear', 'cls'):",
+    "        print('\\x1bc', end='')",
+    "    else:",
+    "        print('[web] command not available in the browser: ' + str(cmd))",
+    "    return 0",
+    "os.system = _fake_system",
+    "",
+    "# auto_install.py does not work in a browser; packages are loaded by the page.",
+    "_stub = types.ModuleType('auto_install')",
+    "_stub.ensure_modules = lambda *a, **k: True",
+    "sys.modules['auto_install'] = _stub",
+    "",
+    "# Make 'requests' work in the browser.",
+    "import pyodide_http",
+    "pyodide_http.patch_all()",
+    "",
+    "def _install_proxy(proxy):",
+    "    import requests",
+    "    if getattr(requests.sessions.Session, '_unlockr_patched', False):",
+    "        return",
+    "    _orig = requests.sessions.Session.request",
+    "    def _proxied(self, method, url, *a, **k):",
+    "        if '{url}' in proxy:",
+    "            url = proxy.replace('{url}', quote(url, safe=''))",
+    "        else:",
+    "            url = proxy + url",
+    "        return _orig(self, method, url, *a, **k)",
+    "    requests.sessions.Session.request = _proxied",
+    "    requests.sessions.Session._unlockr_patched = True"
+  ].join("\n");
 
+  async function run() {
+    var rawUrl = toRawUrl(srcEl.value);
+    var proxy = proxyEl.value.trim();
 
-                const stdout = pyodideInstance.runPython("sys.stdout.getvalue()");
-                const stderr = pyodideInstance.runPython("sys.stderr.getvalue()");
+    if (!/^https:\/\/raw\.githubusercontent\.com\//i.test(rawUrl)) {
+      setStatus("Please paste a raw.githubusercontent.com link (or a normal github.com/.../blob/... link).", "err");
+      return;
+    }
 
-                if (stdout) logToConsole(stdout);
-                if (stderr) logToConsole(stderr, true);
-                logToConsole("[COMPLETE] Execution finished successfully.");
+    runBtn.disabled = true;
+    term.textContent = "";
+    try {
+      var py = await loadPyodideOnce();
 
-            } catch (err) {
-                logToConsole("[ERROR] " + err.message, true);
-            }
-        }
+      setStatus("Downloading the script...");
+      write("[FETCH] " + rawUrl, false);
+      var resp = await fetch(rawUrl, { cache: "no-store" });
+      if (!resp.ok) {
+        throw new Error("Could not download the script (HTTP " + resp.status + "). Check the link.");
+      }
+      var code = await resp.text();
 
+      setStatus("Preparing the browser environment...");
+      await py.runPythonAsync(PRELUDE);
+      if (proxy) {
+        py.globals.set("_proxy_value", proxy);
+        await py.runPythonAsync("_install_proxy(_proxy_value)");
+      }
 
-        initPyodide();
-    </script>
+      // Load any other packages the script imports.
+      await py.loadPackagesFromImports(code);
+
+      setStatus("Running...");
+      write("[EXEC] Running in the browser sandbox...", false);
+      write("", false);
+
+      // The script is run with __name__ == "__main__" so its main guard works.
+      py.globals.set("__name__", "__main__");
+      await py.runPythonAsync(code);
+
+      setStatus("Finished.", "ok");
+    } catch (err) {
+      write(String(err && err.message ? err.message : err), true);
+      setStatus("The script stopped with an error. See the output above.", "err");
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+
+  runBtn.addEventListener("click", run);
+  document.getElementById("clear").addEventListener("click", function () {
+    term.textContent = "";
+    setStatus("");
+  });
+
+  // ?src=RAW_LINK&proxy=PROXY_LINK pre-fills the boxes.
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("src")) srcEl.value = params.get("src");
+    if (params.get("proxy")) proxyEl.value = params.get("proxy");
+  } catch (e) { /* ignore */ }
+})();
+</script>
 </body>
 </html>
